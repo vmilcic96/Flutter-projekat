@@ -15,7 +15,7 @@ jobs:
       - name: Igrica
         run: |
           flutter create --platforms=android zmijica
-          cp igrica_zmijica.dart zmijica/lib/main.dart
+          cp Igrica.dart zmijica/lib/main.dart
           cd zmijica
           rm -rf test
           flutter build apk
@@ -26,7 +26,7 @@ jobs:
       - name: Aplikacija
         run: |
           flutter create --platforms=android podaci
-          cp aplikacija_podaci.dart podaci/lib/main.dart
+          cp Aplikacija.dart podaci/lib/main.dart
           cd podaci
           rm -rf test
           flutter pub add http
