@@ -1,0 +1,41 @@
+name: Napravi APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Igrica
+        run: |
+          flutter create --platforms=android zmijica
+          cp igrica_zmijica.dart zmijica/lib/main.dart
+          cd zmijica
+          rm -rf test
+          flutter build apk
+          mkdir -p ../gotovo
+          cp build/app/outputs/flutter-apk/app-release.apk ../gotovo/zmijica.apk
+          flutter clean
+          cp -r . ../gotovo/projekat_zmijica
+      - name: Aplikacija
+        run: |
+          flutter create --platforms=android podaci
+          cp aplikacija_podaci.dart podaci/lib/main.dart
+          cd podaci
+          rm -rf test
+          flutter pub add http
+          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
+          flutter build apk
+          cp build/app/outputs/flutter-apk/app-release.apk ../gotovo/podaci.apk
+          flutter clean
+          cp -r . ../gotovo/projekat_podaci
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-za-profesora
+          path: gotovo/
