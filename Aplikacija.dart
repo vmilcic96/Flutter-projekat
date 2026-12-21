@@ -1,15 +1,6 @@
 import 'dart:convert';
-import 'dart:js_interop';
 import 'package:flutter/material.dart';
-
-// fetch funkcija iz pregledaca, bez dodatnih paketa (radi na webu)
-@JS('fetch')
-external JSPromise<Odgovor> fetchSaInterneta(JSString adresa);
-
-extension type Odgovor(JSObject _) implements JSObject {
-  external int get status;
-  external JSPromise<JSString> text();
-}
+import 'package:http/http.dart' as http;
 
 void main() => runApp(const MaterialApp(
     debugShowCheckedModeBanner: false, home: Korisnici()));
@@ -30,15 +21,13 @@ class _KorisniciState extends State<Korisnici> {
   }
 
   Future<List<dynamic>> preuzmi() async {
-    final odgovor = await fetchSaInterneta(
-            'https://jsonplaceholder.typicode.com/users'.toJS)
-        .toDart
+    final odgovor = await http
+        .get(Uri.parse('https://jsonplaceholder.typicode.com/users'))
         .timeout(const Duration(seconds: 10));
-    if (odgovor.status != 200) {
-      throw Exception('Greska ${odgovor.status}');
+    if (odgovor.statusCode != 200) {
+      throw Exception('Greska ${odgovor.statusCode}');
     }
-    final tekst = (await odgovor.text().toDart).toDart;
-    return jsonDecode(tekst) as List<dynamic>;
+    return jsonDecode(odgovor.body) as List<dynamic>;
   }
 
   void osvezi() => setState(() {
